@@ -1,0 +1,28 @@
+# no-skip-hooks
+# Prevents agents from using --no-verify to bypass pre-commit hooks.
+#
+# Uses prepare-commit-msg (which git NEVER skips) as a tripwire to detect
+# when pre-commit was bypassed. Only active when AGENT=1.
+#
+# Install:
+#   pre-commit install
+#   pre-commit install --hook-type prepare-commit-msg
+
+repos:
+  - repo: local
+    hooks:
+      - id: stupid-plant
+        name: "[no-skip] Plant marker"
+        language: system
+        entry: bash -c '[ "$AGENT" = "1" ] && mkdir -p .git/hooks/state && date +%s > .git/hooks/state/.pre-commit-ran || true'
+        always_run: true
+        stages: [pre-commit]
+        # IMPORTANT: this must be the LAST pre-commit hook so the marker
+        # is only planted after all other hooks pass.
+
+      - id: stupid-check
+        name: "[no-skip] Verify hooks were not skipped"
+        language: system
+        entry: bash hooks/no-skip-hooks/stupid-check.sh
+        always_run: true
+        stages: [prepare-commit-msg]

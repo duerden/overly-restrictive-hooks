@@ -1,32 +1,51 @@
+# overly-restrictive-hooks - Example config composing all hooks
+#
+# Each hook lives in its own folder under hooks/ with its own
+# .pre-commit-config.yaml snippet. Copy the ones you want into
+# your project's .pre-commit-config.yaml, or use this file as-is.
+#
+# All hooks are gated behind AGENT=1 - they're no-ops for humans.
+#
+# Install:
+#   pre-commit install
+#   pre-commit install --hook-type prepare-commit-msg  (only needed for no-skip-hooks)
 
 repos:
-  # == Prevent using --no-verify == 
-  # How it works:
-  #   1. pre-commit stage: runs your real checks AND plants a marker file
-  #   2. prepare-commit-msg stage: checks the marker exists. If not,
-  #      pre-commit was skipped (--no-verify), so it aborts the commit.
-  #
-  # prepare-commit-msg is NOT suppressed by --no-verify ,
-  # so it always runs and acts as an un-skippable gatekeeper.
-  #
-  # Install both stages:
-  #   pre-commit install
-  #   pre-commit install --hook-type prepare-commit-msg
-
-  # -- plant marker after pre-commit passes --
   - repo: local
     hooks:
+      # ---- hooks/forbidden-patterns ----
+      # Blocks suppression shortcuts: TODO, FIXME, type: ignore, noqa,
+      # @ts-ignore, eslint-disable, "as any", etc.
+      - id: forbidden-patterns
+        name: "[forbidden-patterns] Block suppression shortcuts"
+        language: system
+        entry: bash hooks/forbidden-patterns/forbidden-patterns.sh
+        always_run: true
+        stages: [pre-commit]
+
+      # ---- hooks/no-debug-logging ----
+      # Blocks debug logging: print(), console.log(), puts, fmt.Print, etc.
+      # Exclude paths: NO_DEBUG_LOG_EXCLUDE="tests/*:scripts/*"
+      - id: no-debug-logging
+        name: "[no-debug-logging] Block debug print statements"
+        language: system
+        entry: bash hooks/no-debug-logging/no-debug-logging.sh
+        always_run: true
+        stages: [pre-commit]
+
+      # ---- hooks/no-skip-hooks ----
+      # Tripwire: detects --no-verify and blocks the commit.
+      # IMPORTANT: stupid-plant must be the LAST pre-commit hook.
       - id: stupid-plant
-        name: Plant marker
+        name: "[no-skip] Plant marker"
         language: system
         entry: bash -c '[ "$AGENT" = "1" ] && mkdir -p .git/hooks/state && date +%s > .git/hooks/state/.pre-commit-ran || true'
         always_run: true
-        stages: [pre-commit] # if we pass --no-verify, the marker is never planted.
+        stages: [pre-commit]
 
-        # this must be the last hook in the pre-commit stage so the marker is only written if everything above it passed.
       - id: stupid-check
-        name: Verify pre-commit hooks were not skipped
+        name: "[no-skip] Verify hooks were not skipped"
         language: system
-        entry: bash stupid-check.sh
+        entry: bash hooks/no-skip-hooks/stupid-check.sh
         always_run: true
-        stages: [prepare-commit-msg] # --no-verify doesnt skip prepare-commit-msg (see githooks(5))
+        stages: [prepare-commit-msg]

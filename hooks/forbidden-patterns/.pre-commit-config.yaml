@@ -1,0 +1,17 @@
+# forbidden-patterns
+# Blocks commits that introduce suppression shortcuts like TODO, FIXME,
+# type: ignore, noqa, @ts-ignore, eslint-disable, "as any", etc.
+# Only active when AGENT=1.
+#
+# Install:
+#   pre-commit install
+
+repos:
+  - repo: local
+    hooks:
+      - id: forbidden-patterns
+        name: "[forbidden-patterns] Block suppression shortcuts"
+        language: system
+        entry: bash hooks/forbidden-patterns/forbidden-patterns.sh
+        always_run: true
+        stages: [pre-commit]

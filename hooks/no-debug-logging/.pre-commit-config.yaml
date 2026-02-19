@@ -1,0 +1,19 @@
+# no-debug-logging
+# Blocks commits that introduce debug logging (print, console.log, puts,
+# fmt.Print, etc.) into staged files. Only active when AGENT=1.
+#
+# Supports path exclusions via NO_DEBUG_LOG_EXCLUDE env var:
+#   NO_DEBUG_LOG_EXCLUDE="tests/*:scripts/debug_*.py"
+#
+# Install:
+#   pre-commit install
+
+repos:
+  - repo: local
+    hooks:
+      - id: no-debug-logging
+        name: "[no-debug-logging] Block debug print statements"
+        language: system
+        entry: bash hooks/no-debug-logging/no-debug-logging.sh
+        always_run: true
+        stages: [pre-commit]
