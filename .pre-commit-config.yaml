@@ -1,0 +1,32 @@
+
+repos:
+  # == Prevent using --no-verify == 
+  # How it works:
+  #   1. pre-commit stage: runs your real checks AND plants a marker file
+  #   2. prepare-commit-msg stage: checks the marker exists. If not,
+  #      pre-commit was skipped (--no-verify), so it aborts the commit.
+  #
+  # prepare-commit-msg is NOT suppressed by --no-verify ,
+  # so it always runs and acts as an un-skippable gatekeeper.
+  #
+  # Install both stages:
+  #   pre-commit install
+  #   pre-commit install --hook-type prepare-commit-msg
+
+  # -- plant marker after pre-commit passes --
+  - repo: local
+    hooks:
+      - id: stupid-plant
+        name: Plant marker
+        language: system
+        entry: bash -c '[ "$AGENT" = "1" ] && mkdir -p .git/hooks/state && date +%s > .git/hooks/state/.pre-commit-ran || true'
+        always_run: true
+        stages: [pre-commit] # if we pass --no-verify, the marker is never planted.
+
+        # this must be the last hook in the pre-commit stage so the marker is only written if everything above it passed.
+      - id: stupid-check
+        name: Verify pre-commit hooks were not skipped
+        language: system
+        entry: bash stupid-check.sh
+        always_run: true
+        stages: [prepare-commit-msg] # --no-verify doesnt skip prepare-commit-msg (see githooks(5))
