@@ -33,6 +33,15 @@ repos:
         always_run: true
         stages: [pre-commit]
 
+      # ---- hooks/no-new-markdown ----
+      # Blocks new .md files. Edits to existing markdown are fine.
+      - id: no-new-markdown
+        name: "[no-new-markdown] Block new markdown files"
+        language: system
+        entry: bash hooks/no-new-markdown/no-new-markdown.sh
+        always_run: true
+        stages: [pre-commit]
+
       # ---- hooks/no-skip-hooks ----
       # Tripwire: detects --no-verify and blocks the commit.
       # IMPORTANT: stupid-plant must be the LAST pre-commit hook.

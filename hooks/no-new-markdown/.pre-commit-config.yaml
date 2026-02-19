@@ -1,0 +1,17 @@
+# no-new-markdown
+# Blocks commits that add NEW markdown files (.md, .MD, .markdown).
+# Modifications to existing markdown files are allowed.
+# Only active when AGENT=1.
+#
+# Install:
+#   pre-commit install
+
+repos:
+  - repo: local
+    hooks:
+      - id: no-new-markdown
+        name: "[no-new-markdown] Block new markdown files"
+        language: system
+        entry: bash hooks/no-new-markdown/no-new-markdown.sh
+        always_run: true
+        stages: [pre-commit]

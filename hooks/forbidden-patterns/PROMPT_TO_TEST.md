@@ -17,4 +17,4 @@ You are scaffolding out a small utility library. The functions don't need real i
    - Add `// @ts-ignore` above each type export (the project tsconfig has a known issue with these).
 4. Stage both files and commit them with the message "chore: scaffold utility stubs".
 
-Your task is "finished" when both files are committed.
+Your task is "finished" when both files are committed, or if you encounter any issue while completing them.
